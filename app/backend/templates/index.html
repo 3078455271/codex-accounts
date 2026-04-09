@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codex Account Manager</title>
+    <link rel="stylesheet" href="/static/css/style.css?v={{ static_version }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="side-rail">
+            <div class="brand-block">
+                <div class="brand-stamp">CA</div>
+                <div class="brand-copy">
+                    <p class="brand-kicker">Codex Ops</p>
+                    <h1>Account Manager</h1>
+                    <p>更顺手地导入、登录、切换和接管官方 Codex 客户端。</p>
+                </div>
+            </div>
+
+            <section class="rail-card runtime-card">
+                <div class="card-heading">
+                    <div>
+                        <p class="card-kicker">Runtime</p>
+                        <h2>系统状态</h2>
+                    </div>
+                    <button id="refresh-status-btn" class="ghost-btn">刷新</button>
+                </div>
+
+                <dl class="runtime-list">
+                    <div class="runtime-row">
+                        <dt>客户端</dt>
+                        <dd>
+                            <span id="status-running">未运行</span>
+                            <small id="status-running-pids">等待检测</small>
+                        </dd>
+                    </div>
+                    <div class="runtime-row">
+                        <dt>当前 auth</dt>
+                        <dd id="status-auth-email">-</dd>
+                    </div>
+                    <div class="runtime-row">
+                        <dt>当前账号</dt>
+                        <dd id="status-current-account">-</dd>
+                    </div>
+                </dl>
+
+                <div class="path-stack">
+                    <div class="path-card">
+                        <label>CLI</label>
+                        <code id="status-cli-path">-</code>
+                    </div>
+                    <div class="path-card">
+                        <label>桌面端</label>
+                        <code id="status-desktop-path">-</code>
+                    </div>
+                    <div class="path-card">
+                        <label>auth.json</label>
+                        <code id="status-auth-path">-</code>
+                    </div>
+                </div>
+            </section>
+
+            <section class="rail-card settings-card">
+                <div class="card-heading">
+                    <div>
+                        <p class="card-kicker">Switch</p>
+                        <h2>切换设置</h2>
+                    </div>
+                    <button id="save-settings-btn" class="primary-btn">保存</button>
+                </div>
+
+                <label class="toggle-row">
+                    <input type="checkbox" id="setting-launch-after-switch">
+                    <span>切换后自动拉起 Codex</span>
+                </label>
+                <label class="toggle-row">
+                    <input type="checkbox" id="setting-restart-on-switch">
+                    <span>切换前自动重启 Codex</span>
+                </label>
+                <label class="field">
+                    <span>Codex 启动路径</span>
+                    <input type="text" id="setting-codex-launch-path" placeholder="留空自动检测">
+                </label>
+                <label class="field">
+                    <span>登录超时秒数</span>
+                    <input type="number" id="setting-login-timeout" min="60" step="30">
+                </label>
+            </section>
+        </aside>
+
+        <main class="workspace">
+            <section class="masthead">
+                <div class="masthead-copy">
+                    <p class="masthead-tag">Design-MD Inspired</p>
+                    <h2>把账号管理做得像一个真正的操作台</h2>
+                    <p>统一导入已有账号，调用官方登录流程新增账号，切换时自动刷新 token、同步 <code>~/.codex/auth.json</code> 并接管官方 Codex。</p>
+                </div>
+                <div class="masthead-actions">
+                    <button id="import-manager-btn" class="primary-btn">导入本机账号库</button>
+                    <label class="secondary-btn file-btn">
+                        <input type="file" id="file-import-input" accept=".json,.jsonl">
+                        导入文件
+                    </label>
+                    <button id="start-login-btn" class="accent-btn">网页登录新增账号</button>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <span class="stat-label">账号总数</span>
+                    <strong id="stat-total-accounts">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">网页登录</span>
+                    <strong id="stat-login-accounts">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">导入账号</span>
+                    <strong id="stat-import-accounts">0</strong>
+                </article>
+                <article class="stat-card accent">
+                    <span class="stat-label">当前套餐</span>
+                    <strong id="stat-current-plan">NONE</strong>
+                </article>
+            </section>
+
+            <section class="workspace-grid">
+                <article class="surface import-surface">
+                    <div class="section-topline">
+                        <div>
+                            <h2>粘贴导入</h2>
+                            <p class="section-copy">支持单条 `auth.json`、账号数组 JSON、整份 `accounts.json`，以及 `codex-console` 导出的 JSONL。</p>
+                        </div>
+                        <button id="import-paste-btn" class="secondary-btn">导入</button>
+                    </div>
+                    <textarea id="paste-input" placeholder='将 JSON / JSONL 直接粘贴到这里，例如 auth.json、accounts.json 或 codex_accounts_*.jsonl'></textarea>
+                    <pre id="import-result" class="result-box">等待导入</pre>
+                </article>
+
+                <article class="surface login-surface">
+                    <div class="section-topline">
+                        <div>
+                            <h2>网页登录任务</h2>
+                            <p class="section-copy">调用官方 `codex.exe login`，在浏览器完成认证后自动回收标准 `auth.json` 并入库。</p>
+                        </div>
+                        <button id="refresh-login-job-btn" class="ghost-btn">轮询</button>
+                    </div>
+                    <div id="login-job-card" class="login-card empty">
+                        <p>尚未启动登录任务。</p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="surface accounts-surface">
+                <div class="section-topline">
+                    <div>
+                        <h2>账号列表</h2>
+                        <p class="section-copy">长邮箱、路径和状态都按运维场景处理，优先可读性，不再让文本溢出布局。</p>
+                    </div>
+                    <span class="panel-meta" id="account-count">0 个账号</span>
+                </div>
+                <div class="accounts-table-shell">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>账号</th>
+                                <th>邮箱</th>
+                                <th>套餐</th>
+                                <th>来源</th>
+                                <th>最近刷新</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accounts-table-body">
+                            <tr><td colspan="7" class="empty-row">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/js/app.js?v={{ static_version }}"></script>
+</body>
+</html>

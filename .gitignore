@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+dist/
+build/
+dist-*/
+build-*/
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/logs/
+data/login_jobs/
+data/auth_backups/
